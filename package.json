@@ -1,0 +1,67 @@
+{
+  "name": "@agilisdating/ads-cli",
+  "version": "0.1.0",
+  "description": "The official command-line tool for the Agilis Advertising API",
+  "license": "MIT",
+  "author": "Agilis Dating Ltd <help@agilis.dating>",
+  "homepage": "https://github.com/agilisdating/agilis-ads-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agilisdating/agilis-ads-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/agilisdating/agilis-ads-cli/issues"
+  },
+  "keywords": [
+    "agilis",
+    "advertising",
+    "ads",
+    "api",
+    "cli",
+    "command-line",
+    "offers",
+    "events",
+    "webhooks"
+  ],
+  "type": "module",
+  "bin": {
+    "agilis-ads": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "check:package": "node scripts/check-package.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@agilisdating/ads": "^0.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^20.19.43",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.1",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^4.1.12"
+  }
+}
