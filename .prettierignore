@@ -1,0 +1,6 @@
+dist/
+coverage/
+node_modules/
+tests/fixtures/
+package-lock.json
+SECURITY.md
