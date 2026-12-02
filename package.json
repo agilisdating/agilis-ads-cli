@@ -1,6 +1,6 @@
 {
   "name": "@agilisdating/ads-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The official command-line tool for the Agilis Advertising API",
   "license": "MIT",
   "author": "Agilis Dating Ltd <help@agilis.dating>",
@@ -52,7 +52,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@agilisdating/ads": "^0.2.0"
+    "@agilisdating/ads": "^0.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
