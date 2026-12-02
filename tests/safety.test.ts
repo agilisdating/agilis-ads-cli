@@ -34,6 +34,7 @@ const EVERY_COMMAND: string[][] = [
   ['events', 'analytics', '3104'],
   ['webhooks', 'list'],
   ['webhooks', 'test', 'we_1'],
+  ['balance', 'add-test-funds'],
 ];
 
 describe('the test list', () => {

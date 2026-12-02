@@ -96,7 +96,7 @@ Delete this Offer? Type y to continue:
 - `offers delete`: what deleting would do, including the Unused Time it would credit;
 - `events cancel` and `events delete`: whether it can be done.
 
-The API has no dry run for `offers pause`, `offers resume`, `events reschedule` or `webhooks test`, so the command says so and sends nothing if you add `--dry-run`. `offers price` and `events preview` never change anything.
+The API has no dry run for `offers pause`, `offers resume`, `events reschedule`, `webhooks test` or `balance add-test-funds`, so the command says so and sends nothing if you add `--dry-run`. `offers price` and `events preview` never change anything.
 
 ## Output and exit codes
 
@@ -181,6 +181,21 @@ agilis-ads webhooks test we_01JD2X4Q7N8P9R0S1T2V3W4X5Y [--type offer.started]
 ```
 
 `webhooks test` sends a test event of the type you choose (default `offer.created`) to one of your endpoints and shows how it was delivered. To check the signature of the messages you receive, use `webhooks.constructEvent` in the [Node.js library](https://github.com/agilisdating/agilis-ads-node#webhooks) or another SDK.
+
+### Balance
+
+```sh
+agilis-ads balance add-test-funds
+```
+
+```text
+Mode: TEST
+Added 100 GBP of test funds. Nothing was charged.
+Test balance: 2391.22 GBP
+Organisation Test balance: 2391.22 GBP
+```
+
+Test mode only: `balance add-test-funds` adds a fixed amount of free test funds, in your organisation's billing currency, to your own Test balance. Nothing is charged and a Live balance never changes; with a Live key the API refuses it (exit code 1), because Live balances are topped up in the Ad Portal.
 
 ### In scripts
 

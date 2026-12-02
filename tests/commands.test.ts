@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cli, EVENT_IMAGE, firstLine, OFFER_IMAGE, TEST_KEY } from './helpers.js';
+import { cli, EVENT_IMAGE, firstLine, LIVE_KEY, OFFER_IMAGE, TEST_KEY } from './helpers.js';
 import { EVENT_ARGS, OFFER_ARGS, routes } from './routes.js';
 
 describe('every command, with a Test key', () => {
@@ -262,6 +262,67 @@ describe('every command, with a Test key', () => {
     expect(r.stdout).toContain('Sent test offer.started as evt_1.');
     expect(r.stdout).toContain('Delivery: delivered (HTTP 200)');
   });
+
+  it('balance add-test-funds', async () => {
+    const r = await cli(['balance', 'add-test-funds'], { routes });
+    expect(r.code).toBe(0);
+    expect(firstLine(r.stdout)).toBe('Mode: TEST');
+    expect(r.calls).toHaveLength(1);
+    expect(r.calls[0]?.method).toBe('POST');
+    expect(r.calls[0]?.path).toBe('/balance/test-funds');
+    expect(r.calls[0]?.headers.get('x-api-key')).toBe(TEST_KEY);
+    expect(r.calls[0]?.headers.get('idempotency-key')).toBeNull();
+    expect(r.calls[0]?.body).toBeUndefined();
+    expect([...(r.calls[0]?.query.keys() ?? [])]).toEqual([]);
+    expect(r.stdout).toContain('Added 100 GBP of test funds. Nothing was charged.');
+    expect(r.stdout).toContain('Test balance: 2391.22 GBP');
+    expect(r.stdout).toContain('Organisation Test balance: 2391.22 GBP');
+  });
+
+  it('balance add-test-funds with a Live key prints the refusal and exits 1', async () => {
+    const message =
+      'Test funds can only be added with a Test key. Live balances are topped up in the Ad Portal.';
+    const r = await cli(['balance', 'add-test-funds'], {
+      key: LIVE_KEY,
+      routes: {
+        'POST /balance/test-funds': { status: 403, body: { return_code: 'E1', message } },
+      },
+    });
+    expect(r.code).toBe(1);
+    expect(firstLine(r.stdout)).toBe('Mode: LIVE');
+    expect(r.questions).toHaveLength(0);
+    expect(r.calls).toHaveLength(1);
+    expect(r.stderr).toContain(`Error: ${message} (return code E1, HTTP 403)`);
+  });
+
+  it('balance add-test-funds --json prints the raw response', async () => {
+    const r = await cli(['balance', 'add-test-funds', '--json'], { routes });
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual(
+      (routes['POST /balance/test-funds'] as { body: unknown }).body,
+    );
+  });
+
+  it('events preview points to test funds when the Test balance is too low', async () => {
+    const low = {
+      'POST /events/preview': {
+        body: {
+          return_code: 'S1',
+          listing_fee: 10,
+          currency: 'GBP',
+          balance: 0,
+          balance_after: -10,
+          balance_sufficient: false,
+        },
+      },
+    };
+    const test = await cli(['events', 'preview', ...EVENT_ARGS], { routes: low });
+    expect(test.stdout).toContain('Your balance is too low to publish it.');
+    expect(test.stdout).toContain('Add free test funds with: agilis-ads balance add-test-funds');
+    const live = await cli(['events', 'preview', ...EVENT_ARGS], { key: LIVE_KEY, routes: low });
+    expect(live.stdout).toContain('Your balance is too low to publish it.');
+    expect(live.stdout).not.toContain('test funds');
+  });
 });
 
 describe('--dry-run', () => {
@@ -319,6 +380,7 @@ describe('--dry-run', () => {
       'rescheduling an Event',
     ],
     [['webhooks', 'test', 'we_1'], 'sending a test webhook'],
+    [['balance', 'add-test-funds'], 'adding test funds'],
   ])('%j has no API dry run: it says so and sends nothing', async (argv, what) => {
     const r = await cli([...argv, '--dry-run'], { routes });
     expect(r.code).toBe(2);

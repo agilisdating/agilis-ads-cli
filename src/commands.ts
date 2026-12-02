@@ -155,6 +155,9 @@ function more(data: Data): string[] {
   return [];
 }
 
+/** In Test mode, where to get more Test balance. */
+const TEST_FUNDS_HINT = 'Add free test funds with: agilis-ads balance add-test-funds';
+
 function dryRunLine(): string {
   return 'Dry run: nothing was created, changed or charged.';
 }
@@ -709,7 +712,10 @@ const eventsPreview: Command = {
         `Listing fee: ${money(data.listing_fee, data.currency)}`,
         `Balance: ${money(data.balance, data.currency)}, after publishing: ${money(data.balance_after, data.currency)}`,
       ];
-      if (data.balance_sufficient === false) lines.push('Your balance is too low to publish it.');
+      if (data.balance_sufficient === false) {
+        lines.push('Your balance is too low to publish it.');
+        if (!ctx.live) lines.push(TEST_FUNDS_HINT);
+      }
       if (data.image) {
         lines.push(`Image preview: ${data.image.preview_url}`);
         lines.push(`Image size: ${data.image.width} x ${data.image.height}`);
@@ -920,6 +926,50 @@ const webhooksTest: Command = {
   },
 };
 
+/** What the SDK's resources share: one request core with the key, address, retries and errors. */
+interface RequestCore {
+  request<T>(spec: { method: 'POST'; path: string }): Promise<T>;
+}
+
+/**
+ * Sends a request the installed @agilisdating/ads has no method for yet, through the same
+ * request core its own methods use, so the key, address, retries and errors are the same.
+ */
+function requestCore(client: Agilis): RequestCore {
+  const core = (client.categories as unknown as { core?: RequestCore }).core;
+  if (!core || typeof core.request !== 'function') {
+    throw new Error('This version of @agilisdating/ads cannot send this request.');
+  }
+  return core;
+}
+
+const balanceAddTestFunds: Command = {
+  path: 'balance add-test-funds',
+  summary: 'Add free test funds to your Test balance. Needs a Test key; nothing is charged.',
+  notes: [
+    "Adds a fixed amount in your organisation's billing currency to the Test balance of the",
+    'person who owns the API key. Nothing is charged and a Live balance never changes.',
+    'With a Live key the API refuses it: Live balances are topped up in the Ad Portal.',
+  ],
+  dryRun: {
+    kind: 'none',
+    reason: 'The API has no dry run for adding test funds. Test funds are free.',
+  },
+  async run(ctx) {
+    const data = await requestCore(ctx.client).request<Data>({
+      method: 'POST',
+      path: '/balance/test-funds',
+    });
+    ctx.result(data, () => [
+      `Added ${money(data.amount_added, data.currency)} of test funds. Nothing was charged.`,
+      `Test balance: ${money(data.balance, data.currency)}`,
+      ...(data.organisation_balance !== undefined && data.organisation_balance !== null
+        ? [`Organisation Test balance: ${money(data.organisation_balance, data.currency)}`]
+        : []),
+    ]);
+  },
+};
+
 export const COMMANDS: Command[] = [
   categories,
   interests,
@@ -941,4 +991,5 @@ export const COMMANDS: Command[] = [
   eventsAnalytics,
   webhooksList,
   webhooksTest,
+  balanceAddTestFunds,
 ];
