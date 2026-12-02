@@ -10,7 +10,7 @@
 
 - Needs `@agilisdating/ads` 0.3.0 or later: `balance add-test-funds` uses its `balance.addTestFunds()` method.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (30 November 2026)
 
 ### Added
 
