@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2 December 2026)
 
 ### Added
 
 - Added: add test funds to your Test balance (POST /balance/test-funds), with the new `balance add-test-funds` command. Test mode only: nothing is charged, and with a Live key the API refuses it. When `events preview` says a Test balance is too low, it now points to this command.
+
+### Changed
+
+- Needs `@agilisdating/ads` 0.3.0 or later: `balance add-test-funds` uses its `balance.addTestFunds()` method.
 
 ## 0.1.0 (unreleased)
 

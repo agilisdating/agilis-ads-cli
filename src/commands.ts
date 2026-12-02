@@ -926,23 +926,6 @@ const webhooksTest: Command = {
   },
 };
 
-/** What the SDK's resources share: one request core with the key, address, retries and errors. */
-interface RequestCore {
-  request<T>(spec: { method: 'POST'; path: string }): Promise<T>;
-}
-
-/**
- * Sends a request the installed @agilisdating/ads has no method for yet, through the same
- * request core its own methods use, so the key, address, retries and errors are the same.
- */
-function requestCore(client: Agilis): RequestCore {
-  const core = (client.categories as unknown as { core?: RequestCore }).core;
-  if (!core || typeof core.request !== 'function') {
-    throw new Error('This version of @agilisdating/ads cannot send this request.');
-  }
-  return core;
-}
-
 const balanceAddTestFunds: Command = {
   path: 'balance add-test-funds',
   summary: 'Add free test funds to your Test balance. Needs a Test key; nothing is charged.',
@@ -956,10 +939,7 @@ const balanceAddTestFunds: Command = {
     reason: 'The API has no dry run for adding test funds. Test funds are free.',
   },
   async run(ctx) {
-    const data = await requestCore(ctx.client).request<Data>({
-      method: 'POST',
-      path: '/balance/test-funds',
-    });
+    const data = await ctx.client.balance.addTestFunds();
     ctx.result(data, () => [
       `Added ${money(data.amount_added, data.currency)} of test funds. Nothing was charged.`,
       `Test balance: ${money(data.balance, data.currency)}`,
