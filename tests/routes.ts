@@ -218,6 +218,16 @@ export const routes: Routes = {
       delivery: { endpoint_id: 'we_1', status: 'delivered', attempts: 1, last_http_status: 200 },
     },
   }),
+  'POST /balance/test-funds': {
+    body: {
+      return_code: 'S1',
+      amount_added: 100,
+      currency: 'GBP',
+      balance: 2391.22,
+      organisation_balance: 2391.22,
+      message: 'Test funds added. Nothing was charged.',
+    },
+  },
 };
 
 export const OFFER_ARGS = [

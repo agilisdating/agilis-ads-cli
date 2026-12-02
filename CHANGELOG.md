@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added: add test funds to your Test balance (POST /balance/test-funds), with the new `balance add-test-funds` command. Test mode only: nothing is charged, and with a Live key the API refuses it. When `events preview` says a Test balance is too low, it now points to this command.
+
 ## 0.1.0 (unreleased)
 
 ### Added

@@ -52,6 +52,7 @@ const GROUPS: Record<string, string> = {
   offers: 'Price, create and manage Offers.',
   events: 'Preview, publish and manage Events.',
   webhooks: 'List webhook endpoints and send test events.',
+  balance: 'Add free test funds to your Test balance.',
 };
 
 function optionLines(options: Record<string, OptionSpec>): string[] {
