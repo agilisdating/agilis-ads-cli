@@ -159,7 +159,7 @@ agilis-ads offers analytics 45 [--interval 30d]
 agilis-ads events list [--status upcoming] [--limit 20] [--cursor <cursor>]
 agilis-ads events get 3104
 agilis-ads events preview --title "Salsa for beginners" --description "A friendly first class." \
-  --venue "Bar Salsa" --address "1 Test Street" --city London --country GB \
+  --venue "Casa Candela" --address "1 Test Street" --city London --country GB \
   --location 51.5133,-0.13 --start 2027-10-16T18:30:00Z --end 2027-10-16T21:30:00Z \
   --url https://example.com/book --image ./event.png
 agilis-ads events publish <the same options> --preview-token <token> [--dry-run]
